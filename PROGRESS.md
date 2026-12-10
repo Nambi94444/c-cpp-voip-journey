@@ -10,6 +10,7 @@
 - GitHub repo: https://github.com/Nambi94444/c-cpp-voip-journey (public, for recruiters)
 - Language order: C first → C++ (chosen 2026-12-05)
 - Pacing: experienced programmer, new to C → F2–F7 fast (quiz-style); go slow on types/sizes, strings, pointers, memory
+- Away from PC: GitHub Codespaces for coding (learner types and runs), Claude Code on the web (claude.ai/code) for lessons, quizzes and review. Mentor skill is in `.claude/skills/`, CLAUDE.md tells Claude to use it. Rule: `git pull` first, `git push` last, on every machine.
 
 ## North star (final goal)
 - Tool path (accepted 2026-12-05):
@@ -23,10 +24,10 @@
 
 ## Current position
 - Phase: F (Foundations)
-- Lesson or milestone: F1 done → next F2 Variables & types
-- Git level: L0 done → next L1 (everyday commands, .gitignore, good commits). Branch: main, synced with origin/main
+- Lesson or milestone: F2 Variables & types — in progress (Learn done; battery uint8_t 250+10 predict question pending)
+- Git level: L1 in progress (.gitignore done; commit-message practice done; still to practise: git diff / git diff --staged, one change per commit). Branch: main
 - Debugging level: D1 (errors & printf)
-- Next step: Git Level 1: add .gitignore for executables, use git diff, commit the hello.c comment and the INVITE homework as separate good commits; then F2
+- Next step: answer F2 predict (uint8_t overflow), then F2 exercise (RTP sequence number wraparound with uint16_t). Commit with a good imperative message, one change per commit.
 
 ## Foundations checklist
 - [x] F1 Hello, SIP          - [ ] F8 Strings
@@ -71,15 +72,21 @@
 | Git areas: working folder → stage → local repo → remote | Git | 3 | 2026-12-10 |
 | git push -u sets upstream (origin/main tracking) | Git | 3 | 2026-12-10 |
 | Don't commit generated binaries | Git | 3 | 2026-12-10 |
+| .gitignore patterns (`*` wildcard), placed in repo root to cover all folders | Git | 3 | 2026-12-10 |
+| Commit messages: imperative verb, specific, about purpose; one logical change per commit | Git | 2 | 2026-12-10 |
 
 ## Weak spots to revisit (warm-up questions come from here)
 - What -u does in git push (needed help to see it)
 - Why `#include` on line 1 didn't break bash (bash comments)
-- File naming: lowercase, descriptive names
+- File naming: lowercase, descriptive names (executable suffix `_sip` chosen; reason not yet given)
+- Commit size and messages: put 14 files in one commit "gitigonore fix"; wrote "added" instead of "Add"; vague "C file"
+- Shell quoting: unbalanced quote in `-m 'added claude.md file's`
 
 ## Homework
-- Done: INVITE request line + Max-Forwards from memory (hellohome.c). Not committed yet.
+- Done: INVITE request line + Max-Forwards from memory (hellohome.c), committed in 89fa9c3.
+- Next: try the cloud setup (Codespaces + claude.ai/code) and report what worked.
 
 ## Session log
 - 2026-12-05: First session. Set profile and north star (call-quality analyzer first), chose C first. Learned F1 concepts on phone (predict question correct).
 - 2026-12-10: Setup done (WSL2 Ubuntu, gcc, VS Code, SSH key). F1 complete: compiled, broken-; error, exit codes via $?. Git L0: repo created, first commit pushed. Homework done from memory.
+- 2026-12-10 (later): Git L1 started: .gitignore in root (*_sip), pushed commit 89fa9c3 (everything in one commit; reviewed commit message style). Copied mentor skill into .claude/skills + CLAUDE.md for cloud use. Discussed timeline and away-from-PC plan. Started F2 Learn (fixed-size types, uint8_t).
