@@ -24,15 +24,15 @@
 
 ## Current position
 - Phase: F (Foundations)
-- Lesson or milestone: F2 Variables & types — done (2026-12-14). Next: F3 Arithmetic & input
+- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14). Next: F4 if / else / switch
 - Git level: L1 in progress (.gitignore done; one-file commits with `git add <file>` practised; capital imperative verb now used; still to practise: git diff / git diff --staged, specific messages naming the file and purpose). Branch: main
-- Debugging level: D1 (errors & printf)
-- Next step: check homework (uint8_t 0 - 1), then start F3 Arithmetic & input.
+- Debugging level: D1 (errors & printf); first memory-corruption bug (stack smashing) diagnosed 2026-12-14
+- Next step: check homework (bandwidth with ptime 30), then start F4 if / else / switch (use it to guard ptime 0 and bitrate ranges in bandwidth.c).
 
 ## Foundations checklist
 - [x] F1 Hello, SIP          - [ ] F8 Strings
 - [x] F2 Variables & types   - [ ] F9 Pointers
-- [ ] F3 Arithmetic & input  - [ ] F10 Structs
+- [x] F3 Arithmetic & input  - [ ] F10 Structs
 - [ ] F4 if / switch         - [ ] F11 Files
 - [ ] F5 Loops               - [ ] F12 Multiple files & Makefile
 - [ ] F6 Functions           - [ ] F13 Dynamic memory
@@ -53,12 +53,14 @@
 
 ## Postmortems (one line each: symptom → root cause → fix)
 - First push: "Repository not found" → repo not created on GitHub yet (SSH auth was fine) → created empty repo, pushed
+- bandwidth.c: "*** stack smashing detected ***", then wrong output "totalheader 0" → `scanf("%d")` wrote 4 bytes into `uint8_t`/`uint16_t` variables, overwriting neighbours → changed ptime/bitrate to `int` (format must match type)
 
 ## Completed projects / milestones
 | Date | Project / milestone | Language | PR | Notes |
 |------|---------------------|----------|----|-------|
 | 2026-12-10 | F1 Hello, SIP + first push | C | direct push (commit cbf9691) | Prints SIP 200 OK status line and Via |
 | 2026-12-14 | F2 Variables & types | C | direct push (commits 1fe751e, f0b71a8) | battery.c (uint8_t 250+10 = 4), rtp_seq.c (uint16_t 65534 → 65535 → 0 → 1); predictions correct |
+| 2026-12-14 | F3 Arithmetic & input | C | direct push (commit 0b3684f) | bandwidth.c: ptime + bitrate → bandwidth incl. 40-byte headers; G.711 = 80000, G.729 = 24000 bit/s |
 
 ## Concepts learned (confidence 1–5)
 | Concept | Language | Confidence | Last reviewed |
@@ -76,6 +78,12 @@
 | Bits and binary: place values double (8 4 2 1, biggest on the left); n bits hold 0 to 2^n − 1 | C | 3 | 2026-12-14 |
 | uint8_t (0–255) / uint16_t (0–65535) from <stdint.h>; wraparound = carry falls off the end | C | 4 | 2026-12-14 |
 | `x += 1` shorthand for `x = x + 1` | C | 4 | 2026-12-14 |
+| Integer `/` drops the fraction; `%` = remainder | C | 4 | 2026-12-14 |
+| Multiply first, divide last (`20 / 1000 * 8000` = 0) | C | 3 | 2026-12-14 |
+| scanf returns how many items it read (partial read: "20 abc" with "%d %d" → 1); check `!= N` | C | 3 | 2026-12-14 |
+| scanf format must match type: `%d` int, `%hhu` uint8_t, `%hu` uint16_t (or SCNu8/SCNu16 from <inttypes.h>) | C | 3 | 2026-12-14 |
+| sizeof gives bytes (`%zu`); uint8/16/32_t = 1/2/4 bytes; RTP header = 1+1+2+4+4 = 12 bytes | C | 4 | 2026-12-14 |
+| Bandwidth = (payload + 40 header bytes) × 8 × packets/sec; packets/sec = 1000 / ptime | VoIP/C | 4 | 2026-12-14 |
 | Don't commit generated binaries | Git | 3 | 2026-12-10 |
 | .gitignore patterns (`*` wildcard), placed in repo root to cover all folders | Git | 3 | 2026-12-10 |
 | Commit messages: imperative verb, specific, about purpose; one logical change per commit | Git | 2 | 2026-12-10 |
@@ -85,6 +93,10 @@
 - Thought `git add` creates a branch (corrected: add = stage, commit = snapshot, push = send to GitHub)
 - Binary conversion is new: needed the worked method; wrote place values as 1 2 4 8 (biggest goes on the left)
 - Commit message accuracy: first wrote "remove compiled files" for a commit that added .gitignore; typo "batter.c" in 1fe751e
+- scanf partial read: answered 0 for "20 abc" with "%d %d" (correct: 1)
+- First bandwidth formula added headers once instead of per packet (× ptime instead of × packets/sec)
+- Ran an old binary from the repo root instead of the freshly built one
+- Commit messages still lowercase and about the learner, not the code ("add bandwidth learned scanf" in 0b3684f)
 - Why `#include` on line 1 didn't break bash (bash comments)
 - File naming: lowercase, descriptive names (executable suffix `_sip` chosen; reason not yet given)
 - Commit size and messages: put 14 files in one commit "gitigonore fix"; wrote "added" instead of "Add"; vague "C file"
@@ -93,10 +105,12 @@
 ## Homework
 - Done: INVITE request line + Max-Forwards from memory (hellohome.c), committed in 89fa9c3.
 - Done: cloud setup tried (Codespace opened). Plan: WSL at the PC, Codespaces when away.
-- Next: predict `uint8_t x = 0; x = x - 1;` (wheel going backwards), then run it to check.
+- Done: `uint8_t x = 0 - 1` → 255 (underflow); challenge: lost = expected − received with duplicates → 65535 in uint16_t.
+- Next: predict bandwidth.c output for `30 8000` (G.729, ptime 30): what does `1000/ptime` give vs the true value, and is the result too high or too low?
 
 ## Session log
 - 2026-12-05: First session. Set profile and north star (call-quality analyzer first), chose C first. Learned F1 concepts on phone (predict question correct).
 - 2026-12-10: Setup done (WSL2 Ubuntu, gcc, VS Code, SSH key). F1 complete: compiled, broken-; error, exit codes via $?. Git L0: repo created, first commit pushed. Homework done from memory.
 - 2026-12-10 (later): Git L1 started: .gitignore in root (*_sip), pushed commit 89fa9c3 (everything in one commit; reviewed commit message style). Copied mentor skill into .claude/skills + CLAUDE.md for cloud use. Discussed timeline and away-from-PC plan. Started F2 Learn (fixed-size types, uint8_t).
 - 2026-12-14: Codespaces tried. Warm-up: re-learned -u and git add (stage, not branch); rewrote commit message. Learned bits/binary from scratch. F2 complete: battery.c (uint8_t wrap) and rtp_seq.c (uint16_t RTP seq wrap), both predicted correctly, committed and pushed one file each.
+- 2026-12-14 (later): F3 complete: integer / and %, multiply-first rule, scanf return count, sizeof (RTP header 12 bytes). bandwidth.c built from own design; debugged stack smashing / corrupted neighbours from scanf format-type mismatch; G.711 80000 and G.729 24000 correct. Pushed 0b3684f.
