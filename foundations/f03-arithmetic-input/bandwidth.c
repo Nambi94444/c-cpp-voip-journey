@@ -21,11 +21,10 @@ int main(void){
     }
     printf("ptime is %d\n" , ptime);
     printf("bitrate is %d\n" , bitrate);
-    uint8_t packetpersec = 1000/ptime;
     uint16_t  totalheaderbyte = ip + udp + rtp;
     printf("totalheader %d\n", totalheaderbyte);
 
-    printf("bandwith per direction in bits %d\n", totalheaderbyte * packetpersec + bitrate);
+    printf("bandwith per direction in bits %d\n", totalheaderbyte * 1000/ptime + bitrate);
 
     return 0;
     
