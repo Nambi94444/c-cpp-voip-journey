@@ -6,7 +6,7 @@
 - Other scripting/programming: OpenSIPS script (route, failure_route, reply_route), dialplans, Lua call routing, bash, good knowledge of Python (FastAPI, Flask), PHP (Laravel), Java and JavaScript
 - Time available: ~2 hours/day, ~14 hours/week
 - Environment: Windows 11 + WSL2 Ubuntu 26.04 (user `nambi`, not root), gcc, git, VS Code with WSL extension. SSH key `nambi-Desktop-wsl` added to GitHub.
-- Workspace: D:\ClaudeProject\learn-c-cpp-git (in WSL: /mnt/d/ClaudeProject/learn-c-cpp-git)
+- Workspace (since 2026-12-15): /mnt/d/learn-c/c-cpp-voip-journey, WSL user `pulse` (earlier: D:\ClaudeProject\learn-c-cpp-git, user `nambi`)
 - GitHub repo: https://github.com/Nambi94444/c-cpp-voip-journey (public, for recruiters)
 - Language order: C first → C++ (chosen 2026-12-05)
 - Pacing: experienced programmer, new to C → F2–F7 fast (quiz-style); go slow on types/sizes, strings, pointers, memory
@@ -24,10 +24,10 @@
 
 ## Current position
 - Phase: F (Foundations)
-- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14). Next: F4 if / else / switch
-- Git level: L1 in progress (.gitignore done; one-file commits with `git add <file>` practised; capital imperative verb now used; still to practise: git diff / git diff --staged, specific messages naming the file and purpose). Branch: main
+- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 not started
+- Git level: L1 in progress (.gitignore done; one-file commits with `git add <file>` practised; capital imperative verb now used; still to practise: git diff / git diff --staged, specific messages naming the file and purpose; line endings: `.gitattributes` (`* text=auto eol=lf`) created and all files normalized to LF in c325554 on 2026-12-16; 3de04bb mixed 19 files into one vague commit, a lesson in fixing forward instead of rewriting pushed history). Branch: main
 - Debugging level: D1 (errors & printf); first memory-corruption bug (stack smashing) diagnosed 2026-12-14
-- Next step: check homework (bandwidth with ptime 30), then start F4 if / else / switch (use it to guard ptime 0 and bitrate ranges in bandwidth.c).
+- Next step: start F4 if / else / switch: guard ptime 0 (currently crashes with "Floating point exception") and bitrate ranges in bandwidth.c.
 
 ## Foundations checklist
 - [x] F1 Hello, SIP          - [ ] F8 Strings
@@ -54,6 +54,7 @@
 ## Postmortems (one line each: symptom → root cause → fix)
 - First push: "Repository not found" → repo not created on GitHub yet (SSH auth was fine) → created empty repo, pushed
 - bandwidth.c: "*** stack smashing detected ***", then wrong output "totalheader 0" → `scanf("%d")` wrote 4 bytes into `uint8_t`/`uint16_t` variables, overwriting neighbours → changed ptime/bitrate to `int` (format must match type)
+- bandwidth.c ptime 30: printed 18480 instead of 18666 → `1000/ptime` truncated 33.33 to 33 before multiplying → reordered to `header * 1000 / ptime`. The tests then caught a hardcoded `30` (the `30 8000` test passed by coincidence), and a stale binary showed the old output until recompiling
 
 ## Completed projects / milestones
 | Date | Project / milestone | Language | PR | Notes |
@@ -87,9 +88,19 @@
 | Don't commit generated binaries | Git | 3 | 2026-12-10 |
 | .gitignore patterns (`*` wildcard), placed in repo root to cover all folders | Git | 3 | 2026-12-10 |
 | Commit messages: imperative verb, specific, about purpose; one logical change per commit | Git | 2 | 2026-12-10 |
+| `*` and `/` equal priority, left to right; `+` and `-` lower | C | 3 | 2026-12-15 |
+| Integer division silently under-counts (capacity-planning error, no warning) | C | 4 | 2026-12-15 |
+| Hardcoded value; one passing test proves little, so test several inputs | C | 3 | 2026-12-15 |
+| Sample rate vs bitrate (G.729: 8 kHz samples, 8 kbit/s; G.711: 64 kbit/s) | VoIP | 4 | 2026-12-15 |
+| LF vs CRLF line endings; `.gitattributes` (only text files, applied on add/checkout) | Git | 3 | 2026-12-16 |
+| `git add --renormalize .`, `git restore --staged <file>`, `git diff --staged --ignore-cr-at-eol` to prove a diff is only line endings | Git | 2 | 2026-12-16 |
 
 ## Weak spots to revisit (warm-up questions come from here)
-- What -u does in git push (forgot it again on 2026-12-14; re-taught with SIP REGISTER analogy, then answered correctly)
+- What -u does in git push (forgot it again on 2026-12-14; re-taught with SIP REGISTER analogy, then answered correctly; 2026-12-15: half right first, correct after a hint; 2026-12-16: explained fully without a hint, so treat as learned)
+- Precedence: worked `1000/20*2` as multiply first (25), then misread `*` as `/` (2026-12-15)
+- When rewriting the formula, dropped the `1000` and put ptime on the multiply side (`320*30`)
+- Stale binary again (2nd time, 2026-12-15): edited the .c file, didn't rebuild. Habit: same output after a fix → `ls -l` / recompile
+- Mentor note: long multi-part questions confused the learner, so give one step at a time
 - Thought `git add` creates a branch (corrected: add = stage, commit = snapshot, push = send to GitHub)
 - Binary conversion is new: needed the worked method; wrote place values as 1 2 4 8 (biggest goes on the left)
 - Commit message accuracy: first wrote "remove compiled files" for a commit that added .gitignore; typo "batter.c" in 1fe751e
@@ -106,7 +117,9 @@
 - Done: INVITE request line + Max-Forwards from memory (hellohome.c), committed in 89fa9c3.
 - Done: cloud setup tried (Codespace opened). Plan: WSL at the PC, Codespaces when away.
 - Done: `uint8_t x = 0 - 1` → 255 (underflow); challenge: lost = expected − received with duplicates → 65535 in uint16_t.
-- Next: predict bandwidth.c output for `30 8000` (G.729, ptime 30): what does `1000/ptime` give vs the true value, and is the result too high or too low?
+- Done: bandwidth.c with `30 8000`: 1000/30 = 33 (true 33.33), so the result was too low (18480 vs 18666); fixed by multiplying first.
+- Done: `2 + 6 / 4 * 3` = 5 (correct; + is lower priority, not just "left to right"); ptime 0 → "value should be a positive number" (correct, also covers negatives).
+- Next: run bandwidth_sip with `0 8000` and see the crash ("Floating point exception"); be ready to explain why integer division by zero crashes.
 
 ## Session log
 - 2026-12-05: First session. Set profile and north star (call-quality analyzer first), chose C first. Learned F1 concepts on phone (predict question correct).
@@ -114,3 +127,5 @@
 - 2026-12-10 (later): Git L1 started: .gitignore in root (*_sip), pushed commit 89fa9c3 (everything in one commit; reviewed commit message style). Copied mentor skill into .claude/skills + CLAUDE.md for cloud use. Discussed timeline and away-from-PC plan. Started F2 Learn (fixed-size types, uint8_t).
 - 2026-12-14: Codespaces tried. Warm-up: re-learned -u and git add (stage, not branch); rewrote commit message. Learned bits/binary from scratch. F2 complete: battery.c (uint8_t wrap) and rtp_seq.c (uint16_t RTP seq wrap), both predicted correctly, committed and pushed one file each.
 - 2026-12-14 (later): F3 complete: integer / and %, multiply-first rule, scanf return count, sizeof (RTP header 12 bytes). bandwidth.c built from own design; debugged stack smashing / corrupted neighbours from scanf format-type mismatch; G.711 80000 and G.729 24000 correct. Pushed 0b3684f.
+- 2026-12-15: Warm-up (-u, precedence). Homework: worked out the integer-division error at ptime 30, reordered the formula, fixed hardcoded 30 and a stale binary. Learned LF/CRLF; `.gitattributes` next.
+- 2026-12-16: Homework correct (precedence = 5; ptime must be positive). Learned LF/CRLF and .gitattributes; found 3de04bb (everything in one vague pushed commit) and fixed forward: renormalized to LF, verified with --ignore-cr-at-eol, pushed c325554. Explained -u fully without a hint.
