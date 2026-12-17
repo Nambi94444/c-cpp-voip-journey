@@ -19,6 +19,10 @@ int main(void){
     if(scanf("%d %d", &ptime, &bitrate) != 2){
         return 1;
     }
+    if(ptime <= 0 || bitrate <= 0){
+        printf("ptime and bitrate should be greater than 0\n");
+        return 1;
+    }
     printf("ptime is %d\n" , ptime);
     printf("bitrate is %d\n" , bitrate);
     uint16_t  totalheaderbyte = ip + udp + rtp;
