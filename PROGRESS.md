@@ -3,6 +3,7 @@
 ## Profile
 - Background: VoIP engineer (Asterisk, FreeSWITCH, OpenSIPS; SIP/SDP/RTP/RTCP)
 - C/C++ experience at start (2026-12-05): none
+- SIP knowledge is practical (REGISTER, OPTIONS, 408, sngrep), not RFC-level: didn't know RFC 3261 timers (T1, T2, Timer F) on 2026-12-18. Explain protocol details from sngrep/real behaviour, don't assume RFC knowledge
 - Other scripting/programming: OpenSIPS script (route, failure_route, reply_route), dialplans, Lua call routing, bash, good knowledge of Python (FastAPI, Flask), PHP (Laravel), Java and JavaScript
 - Time available: ~2 hours/day, ~14 hours/week
 - Environment: Windows 11 + WSL2 Ubuntu 26.04 (user `nambi`, not root), gcc, git, VS Code with WSL extension. SSH key `nambi-Desktop-wsl` added to GitHub.
@@ -24,10 +25,10 @@
 
 ## Current position
 - Phase: F (Foundations)
-- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 if / else / switch — done (2026-12-18). Next: F5 Loops
+- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 if / else / switch — done (2026-12-18). F5 Loops in progress: Try 1 Timer E done (0b60ee4); next: learn `for`, then Try 2
 - Git level: L1 in progress (.gitignore done; one-file commits with `git add <file>` practised; capital imperative verb now used; still to practise: git diff / git diff --staged, specific messages naming the file and purpose; line endings: `.gitattributes` (`* text=auto eol=lf`) created and all files normalized to LF in c325554 on 2026-12-16; 3de04bb mixed 19 files into one vague commit, a lesson in fixing forward instead of rewriting pushed history). Branch: main
 - Debugging level: D1 (errors & printf); first memory-corruption bug (stack smashing) diagnosed 2026-12-14
-- Next step: F5 Loops: Try 1 = RFC 3261 Timer E schedule (500 ms, doubling, cap 4000 ms, stop at 32 s Timer F); Try 2 = RTP seq wraparound from 65530. Rule (a): learner sends the commit message before every commit.
+- Next step: F5 Loops: teach `for`, then Try 2 = print 10 RTP seq numbers from 65530 with `uint16_t` and watch the wraparound. Rule (a): learner sends the commit message before every commit.
 
 ## Foundations checklist
 - [x] F1 Hello, SIP          - [ ] F8 Strings
@@ -101,6 +102,11 @@
 | Edge testing: test the first/last value of each range, not the middle | C | 3 | 2026-12-18 |
 | `-Wall -Wextra` warn about fall-through and assignment in `if` | C | 3 | 2026-12-18 |
 | Integer division by zero crashes ("Floating point exception"); validate input before dividing | C | 4 | 2026-12-18 |
+| `while`: start, condition, change; infinite loop, Ctrl+C | C | 3 | 2026-12-18 |
+| Tracing a loop pass by pass on paper | C | 3 | 2026-12-18 |
+| Capping a value (maximum); look-ahead check `wait * 2 < 4000` | C | 3 | 2026-12-18 |
+| `<` vs `<=` at the stop edge: match the spec even when tests can't show it | C | 3 | 2026-12-18 |
+| SIP retransmission over UDP: T1 500 ms doubling, T2 4000 ms cap, Timer F 32 s → 408 | VoIP | 3 | 2026-12-18 |
 | LF vs CRLF line endings; `.gitattributes` (only text files, applied on add/checkout) | Git | 3 | 2026-12-16 |
 | `git add --renormalize .`, `git restore --staged <file>`, `git diff --staged --ignore-cr-at-eol` to prove a diff is only line endings | Git | 2 | 2026-12-16 |
 
@@ -116,10 +122,14 @@
 - scanf partial read: answered 0 for "20 abc" with "%d %d" (correct: 1)
 - First bandwidth formula added headers once instead of per packet (× ptime instead of × packets/sec)
 - Ran an old binary from the repo root instead of the freshly built one
-- Commit messages still lowercase and about the learner, not the code ("add bandwidth learned scanf" in 0b3684f); 2026-12-16/18: lowercase and typos in 92c317c "add respone code for sip", d2c4a8f, 134ffc9 "add playlod type". Agreed rule (a): send the message to the mentor before every commit. eaa5f6a was much better (capital verb, file, why) but says 128 instead of 127, and wasn't fixed despite `git log -1` before push
+- Commit messages still lowercase and about the learner, not the code ("add bandwidth learned scanf" in 0b3684f); 2026-12-16/18: lowercase and typos in 92c317c "add respone code for sip", d2c4a8f, 134ffc9 "add playlod type". Agreed rule (a): send the message to the mentor before every commit. eaa5f6a was much better (capital verb, file, why) but says 128 instead of 127, and wasn't fixed despite `git log -1` before push. 0b60ee4 "Add timer_e.c: print SIP Timer E resend schedule" was well-formed and checked with `git log -1` before push (win)
 - switch fall-through: needed 3 tries; thought `case` labels are checked again after the jump (fixed with dialplan priority analogy + running it)
 - Binary named without `_sip` (`payload_type`) showed in git status; the old binary had to be deleted separately
 - Compiled but forgot to run the program (gcc builds, ./prog runs)
+- Loop trace: wrote the variable's value in the condition column instead of true/false (1/0)
+- Cap logic in timer_e.c took several tries (`<= 4000` caused 4000/8000 flip-flop); the "double first, then check" hint didn't land; the learner found their own look-ahead fix (`wait * 2 < 4000`)
+- Stale binary a 3rd time (2026-12-18: source 11:32, binary 07:22)
+- Sometimes pastes code/output without doing the requested test or print, so ask for one specific step at a time
 - Why `#include` on line 1 didn't break bash (bash comments)
 - File naming: lowercase, descriptive names (executable suffix `_sip` chosen; reason not yet given)
 - Commit size and messages: put 14 files in one commit "gitigonore fix"; wrote "added" instead of "Add"; vague "C file"
@@ -143,3 +153,4 @@
 - 2026-12-15: Warm-up (-u, precedence). Homework: worked out the integer-division error at ptime 30, reordered the formula, fixed hardcoded 30 and a stale binary. Learned LF/CRLF; `.gitattributes` next.
 - 2026-12-16: Homework correct (precedence = 5; ptime must be positive). Learned LF/CRLF and .gitattributes; found 3de04bb (everything in one vague pushed commit) and fixed forward: renormalized to LF, verified with --ignore-cr-at-eol, pushed c325554. Explained -u fully without a hint.
 - 2026-12-16 to 18: F4 complete. if/else-if (order matters), &&/||, 0 = false, switch/break/fall-through (-Wextra warning), `=` vs `==`. Guarded bandwidth.c, wrote response_class.c with edge tests and payload_type.c (scanf check, 0-127). Caught an unignored binary. Agreed to send commit messages for review first.
+- 2026-12-18 (later): F5 started: `while`, loop tracing. timer_e.c (Timer E schedule, 11 sends) built from own design, edge-tested with T1 = 300, fixed cap and `<` stop condition. Pushed 0b60ee4.
