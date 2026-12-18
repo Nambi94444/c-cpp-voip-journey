@@ -13,6 +13,10 @@ int main(void){
         printf("Invalid input. Please enter a valid payload type. \n");
         return 1;
     }
+    if(input > 127){
+        printf("Invalid input. Please enter a valid payload type. \n");
+        return 1;
+    }
 
     switch(input){
         case 0:
