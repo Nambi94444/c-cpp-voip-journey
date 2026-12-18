@@ -24,16 +24,16 @@
 
 ## Current position
 - Phase: F (Foundations)
-- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 not started
+- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 if / else / switch — done (2026-12-18). Next: F5 Loops
 - Git level: L1 in progress (.gitignore done; one-file commits with `git add <file>` practised; capital imperative verb now used; still to practise: git diff / git diff --staged, specific messages naming the file and purpose; line endings: `.gitattributes` (`* text=auto eol=lf`) created and all files normalized to LF in c325554 on 2026-12-16; 3de04bb mixed 19 files into one vague commit, a lesson in fixing forward instead of rewriting pushed history). Branch: main
 - Debugging level: D1 (errors & printf); first memory-corruption bug (stack smashing) diagnosed 2026-12-14
-- Next step: start F4 if / else / switch: guard ptime 0 (currently crashes with "Floating point exception") and bitrate ranges in bandwidth.c.
+- Next step: F5 Loops: Try 1 = RFC 3261 Timer E schedule (500 ms, doubling, cap 4000 ms, stop at 32 s Timer F); Try 2 = RTP seq wraparound from 65530. Rule (a): learner sends the commit message before every commit.
 
 ## Foundations checklist
 - [x] F1 Hello, SIP          - [ ] F8 Strings
 - [x] F2 Variables & types   - [ ] F9 Pointers
 - [x] F3 Arithmetic & input  - [ ] F10 Structs
-- [ ] F4 if / switch         - [ ] F11 Files
+- [x] F4 if / switch         - [ ] F11 Files
 - [ ] F5 Loops               - [ ] F12 Multiple files & Makefile
 - [ ] F6 Functions           - [ ] F13 Dynamic memory
 - [ ] F7 Arrays              - [ ] F14 Debugger
@@ -62,6 +62,7 @@
 | 2026-12-10 | F1 Hello, SIP + first push | C | direct push (commit cbf9691) | Prints SIP 200 OK status line and Via |
 | 2026-12-14 | F2 Variables & types | C | direct push (commits 1fe751e, f0b71a8) | battery.c (uint8_t 250+10 = 4), rtp_seq.c (uint16_t 65534 → 65535 → 0 → 1); predictions correct |
 | 2026-12-14 | F3 Arithmetic & input | C | direct push (commit 0b3684f) | bandwidth.c: ptime + bitrate → bandwidth incl. 40-byte headers; G.711 = 80000, G.729 = 24000 bit/s |
+| 2026-12-18 | F4 if / else / switch | C | direct push (d2c4a8f, 92c317c, 134ffc9, eaa5f6a) | bandwidth.c guards ptime/bitrate <= 0 (divide-by-zero crash); response_class.c (if/else-if ranges, edge tests 100/199/200/699); payload_type.c (switch, scanf check, range 0-127) |
 
 ## Concepts learned (confidence 1–5)
 | Concept | Language | Confidence | Last reviewed |
@@ -92,6 +93,14 @@
 | Integer division silently under-counts (capacity-planning error, no warning) | C | 4 | 2026-12-15 |
 | Hardcoded value; one passing test proves little, so test several inputs | C | 3 | 2026-12-15 |
 | Sample rate vs bitrate (G.729: 8 kHz samples, 8 kbit/s; G.711: 64 kbit/s) | VoIP | 4 | 2026-12-15 |
+| if / else if order: narrowest condition first (first match wins) | C | 4 | 2026-12-18 |
+| `&&`, `||`, `!` (used && and || before being taught) | C | 4 | 2026-12-18 |
+| 0 = false, any non-zero = true; a comparison produces 1 or 0 | C | 3 | 2026-12-18 |
+| switch: compares once, jumps to the case, runs downward until break (fall-through) | C | 3 | 2026-12-18 |
+| `=` inside `if` assigns (always true for non-zero, destroys the old value) vs `==` | C | 4 | 2026-12-18 |
+| Edge testing: test the first/last value of each range, not the middle | C | 3 | 2026-12-18 |
+| `-Wall -Wextra` warn about fall-through and assignment in `if` | C | 3 | 2026-12-18 |
+| Integer division by zero crashes ("Floating point exception"); validate input before dividing | C | 4 | 2026-12-18 |
 | LF vs CRLF line endings; `.gitattributes` (only text files, applied on add/checkout) | Git | 3 | 2026-12-16 |
 | `git add --renormalize .`, `git restore --staged <file>`, `git diff --staged --ignore-cr-at-eol` to prove a diff is only line endings | Git | 2 | 2026-12-16 |
 
@@ -107,7 +116,10 @@
 - scanf partial read: answered 0 for "20 abc" with "%d %d" (correct: 1)
 - First bandwidth formula added headers once instead of per packet (× ptime instead of × packets/sec)
 - Ran an old binary from the repo root instead of the freshly built one
-- Commit messages still lowercase and about the learner, not the code ("add bandwidth learned scanf" in 0b3684f)
+- Commit messages still lowercase and about the learner, not the code ("add bandwidth learned scanf" in 0b3684f); 2026-12-16/18: lowercase and typos in 92c317c "add respone code for sip", d2c4a8f, 134ffc9 "add playlod type". Agreed rule (a): send the message to the mentor before every commit. eaa5f6a was much better (capital verb, file, why) but says 128 instead of 127, and wasn't fixed despite `git log -1` before push
+- switch fall-through: needed 3 tries; thought `case` labels are checked again after the jump (fixed with dialplan priority analogy + running it)
+- Binary named without `_sip` (`payload_type`) showed in git status; the old binary had to be deleted separately
+- Compiled but forgot to run the program (gcc builds, ./prog runs)
 - Why `#include` on line 1 didn't break bash (bash comments)
 - File naming: lowercase, descriptive names (executable suffix `_sip` chosen; reason not yet given)
 - Commit size and messages: put 14 files in one commit "gitigonore fix"; wrote "added" instead of "Add"; vague "C file"
@@ -119,7 +131,8 @@
 - Done: `uint8_t x = 0 - 1` → 255 (underflow); challenge: lost = expected − received with duplicates → 65535 in uint16_t.
 - Done: bandwidth.c with `30 8000`: 1000/30 = 33 (true 33.33), so the result was too low (18480 vs 18666); fixed by multiplying first.
 - Done: `2 + 6 / 4 * 3` = 5 (correct; + is lower priority, not just "left to right"); ptime 0 → "value should be a positive number" (correct, also covers negatives).
-- Next: run bandwidth_sip with `0 8000` and see the crash ("Floating point exception"); be ready to explain why integer division by zero crashes.
+- Done: ptime 0 crash understood; F4 homework: payload type upper limit 127 (2^7 - 1) added in eaa5f6a.
+- Optional: merge the two payload_type.c range checks into one `if` with `||`.
 
 ## Session log
 - 2026-12-05: First session. Set profile and north star (call-quality analyzer first), chose C first. Learned F1 concepts on phone (predict question correct).
@@ -129,3 +142,4 @@
 - 2026-12-14 (later): F3 complete: integer / and %, multiply-first rule, scanf return count, sizeof (RTP header 12 bytes). bandwidth.c built from own design; debugged stack smashing / corrupted neighbours from scanf format-type mismatch; G.711 80000 and G.729 24000 correct. Pushed 0b3684f.
 - 2026-12-15: Warm-up (-u, precedence). Homework: worked out the integer-division error at ptime 30, reordered the formula, fixed hardcoded 30 and a stale binary. Learned LF/CRLF; `.gitattributes` next.
 - 2026-12-16: Homework correct (precedence = 5; ptime must be positive). Learned LF/CRLF and .gitattributes; found 3de04bb (everything in one vague pushed commit) and fixed forward: renormalized to LF, verified with --ignore-cr-at-eol, pushed c325554. Explained -u fully without a hint.
+- 2026-12-16 to 18: F4 complete. if/else-if (order matters), &&/||, 0 = false, switch/break/fall-through (-Wextra warning), `=` vs `==`. Guarded bandwidth.c, wrote response_class.c with edge tests and payload_type.c (scanf check, 0-127). Caught an unignored binary. Agreed to send commit messages for review first.
