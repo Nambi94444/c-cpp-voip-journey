@@ -25,10 +25,10 @@
 
 ## Current position
 - Phase: F (Foundations)
-- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 if / else / switch — done (2026-12-18). F5 Loops in progress: Try 1 Timer E done (0b60ee4); next: learn `for`, then Try 2
+- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 if / else / switch — done (2026-12-18). F5 Loops in progress: Try 1 Timer E done (0b60ee4), Try 2 RTP wrap done (d0eff87), `for`/`break`/`continue` learned; next: Try 3
 - Git level: L1 in progress (.gitignore done; one-file commits with `git add <file>` practised; capital imperative verb now used; still to practise: git diff / git diff --staged, specific messages naming the file and purpose; line endings: `.gitattributes` (`* text=auto eol=lf`) created and all files normalized to LF in c325554 on 2026-12-16; 3de04bb mixed 19 files into one vague commit, a lesson in fixing forward instead of rewriting pushed history). Branch: main
 - Debugging level: D1 (errors & printf); first memory-corruption bug (stack smashing) diagnosed 2026-12-14
-- Next step: F5 Loops: teach `for`, then Try 2 = print 10 RTP seq numbers from 65530 with `uint16_t` and watch the wraparound. Rule (a): learner sends the commit message before every commit.
+- Next step: F5 Try 3 = timer_e_reply.c (read the send number after which a 200 OK arrives; `break` then; print `408 Request Timeout` only if Timer F ended the loop), then the F5 check → F5 done. Rule (b): commit → `git log --oneline -1` → `--amend` if needed → push.
 
 ## Foundations checklist
 - [x] F1 Hello, SIP          - [ ] F8 Strings
@@ -107,6 +107,11 @@
 | Capping a value (maximum); look-ahead check `wait * 2 < 4000` | C | 3 | 2026-12-18 |
 | `<` vs `<=` at the stop edge: match the spec even when tests can't show it | C | 3 | 2026-12-18 |
 | SIP retransmission over UDP: T1 500 ms doubling, T2 4000 ms cap, Timer F 32 s → 408 | VoIP | 3 | 2026-12-18 |
+| `for (start; condition; change)`; `for` when the count is known, `while` until something happens | C | 3 | 2026-12-18 |
+| Two variables, two jobs: `int` counter for passes, `uint16_t` for the value | C | 4 | 2026-12-18 |
+| `break` (leave the loop) / `continue` (skip to the next pass; in `while` it can skip the change) | C | 3 | 2026-12-18 |
+| Infinite loop causes: no change, or a condition that can never be false (`uint16_t <= 65535`) | C | 3 | 2026-12-18 |
+| `git commit --amend`: only before push; gives a new commit ID (c480160 → d0eff87) | Git | 2 | 2026-12-18 |
 | LF vs CRLF line endings; `.gitattributes` (only text files, applied on add/checkout) | Git | 3 | 2026-12-16 |
 | `git add --renormalize .`, `git restore --staged <file>`, `git diff --staged --ignore-cr-at-eol` to prove a diff is only line endings | Git | 2 | 2026-12-16 |
 
@@ -122,7 +127,7 @@
 - scanf partial read: answered 0 for "20 abc" with "%d %d" (correct: 1)
 - First bandwidth formula added headers once instead of per packet (× ptime instead of × packets/sec)
 - Ran an old binary from the repo root instead of the freshly built one
-- Commit messages still lowercase and about the learner, not the code ("add bandwidth learned scanf" in 0b3684f); 2026-12-16/18: lowercase and typos in 92c317c "add respone code for sip", d2c4a8f, 134ffc9 "add playlod type". Agreed rule (a): send the message to the mentor before every commit. eaa5f6a was much better (capital verb, file, why) but says 128 instead of 127, and wasn't fixed despite `git log -1` before push. 0b60ee4 "Add timer_e.c: print SIP Timer E resend schedule" was well-formed and checked with `git log -1` before push (win)
+- Commit messages still lowercase and about the learner, not the code ("add bandwidth learned scanf" in 0b3684f); 2026-12-16/18: lowercase and typos in 92c317c "add respone code for sip", d2c4a8f, 134ffc9 "add playlod type". Agreed rule (a): send the message to the mentor before every commit (kept getting skipped; replaced on 2026-12-18 by rule (b): commit → `git log --oneline -1` → `--amend` if needed → push). eaa5f6a was much better (capital verb, file, why) but says 128 instead of 127, and wasn't fixed despite `git log -1` before push. 0b60ee4 "Add timer_e.c: print SIP Timer E resend schedule" was well-formed and checked with `git log -1` before push (win)
 - switch fall-through: needed 3 tries; thought `case` labels are checked again after the jump (fixed with dialplan priority analogy + running it)
 - Binary named without `_sip` (`payload_type`) showed in git status; the old binary had to be deleted separately
 - Compiled but forgot to run the program (gcc builds, ./prog runs)
@@ -130,6 +135,9 @@
 - Cap logic in timer_e.c took several tries (`<= 4000` caused 4000/8000 flip-flop); the "double first, then check" hint didn't land; the learner found their own look-ahead fix (`wait * 2 < 4000`)
 - Stale binary a 3rd time (2026-12-18: source 11:32, binary 07:22)
 - Sometimes pastes code/output without doing the requested test or print, so ask for one specific step at a time
+- Always-true `uint16_t` condition (`seq <= 65535`): needed a step-by-step trace; first predicted it would stop at 65534/65535
+- Commit message without "what" (`Add rtp_wrap.c`), fixed with first `--amend`
+- A shell paste with an unbalanced quote left bash waiting (Ctrl+C was right); forgot `--amend` on the retry
 - Why `#include` on line 1 didn't break bash (bash comments)
 - File naming: lowercase, descriptive names (executable suffix `_sip` chosen; reason not yet given)
 - Commit size and messages: put 14 files in one commit "gitigonore fix"; wrote "added" instead of "Add"; vague "C file"
@@ -143,6 +151,8 @@
 - Done: `2 + 6 / 4 * 3` = 5 (correct; + is lower priority, not just "left to right"); ptime 0 → "value should be a positive number" (correct, also covers negatives).
 - Done: ptime 0 crash understood; F4 homework: payload type upper limit 127 (2^7 - 1) added in eaa5f6a.
 - Optional: merge the two payload_type.c range checks into one `if` with `||`.
+- Done: infinite loop `while (i < 3)` with no change (correct: change of i is needed).
+- Next: F5 Try 3: one-line idea for how the program knows whether the loop ended by `break` (200 OK) or by Timer F (408).
 
 ## Session log
 - 2026-12-05: First session. Set profile and north star (call-quality analyzer first), chose C first. Learned F1 concepts on phone (predict question correct).
@@ -154,3 +164,4 @@
 - 2026-12-16: Homework correct (precedence = 5; ptime must be positive). Learned LF/CRLF and .gitattributes; found 3de04bb (everything in one vague pushed commit) and fixed forward: renormalized to LF, verified with --ignore-cr-at-eol, pushed c325554. Explained -u fully without a hint.
 - 2026-12-16 to 18: F4 complete. if/else-if (order matters), &&/||, 0 = false, switch/break/fall-through (-Wextra warning), `=` vs `==`. Guarded bandwidth.c, wrote response_class.c with edge tests and payload_type.c (scanf check, 0-127). Caught an unignored binary. Agreed to send commit messages for review first.
 - 2026-12-18 (later): F5 started: `while`, loop tracing. timer_e.c (Timer E schedule, 11 sends) built from own design, edge-tested with T1 = 300, fixed cap and `<` stop condition. Pushed 0b60ee4.
+- 2026-12-18 (later): `for` and wraparound (rtp_wrap.c, d0eff87), the always-true-condition trap, `break`/`continue` (predict correct), first `--amend`. Rule (b) for commits made official.
