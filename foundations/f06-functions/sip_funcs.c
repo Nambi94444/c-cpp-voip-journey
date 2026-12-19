@@ -1,0 +1,33 @@
+#include <stdio.h>
+
+int response_class(int response){
+    int result;
+
+    if(response >= 100 && response <= 199){
+        result = 1;
+    }else if(response >= 200 && response <= 299){
+        result = 2;
+    }else if(response >= 300 && response <= 399){
+        result = 3;
+    }else if(response >= 400 && response <= 499){
+        result = 4;
+    }else if(response >= 500 && response <= 599){
+        result = 5;
+    }else if(response >= 600 && response <= 699){
+        result = 6;
+    }else{
+        result = 0;
+    }
+    
+    return result;
+}
+int main(void){
+    printf(" %d -> %d\n", 100, response_class(100));
+    printf(" %d -> %d\n", 199, response_class(199));
+    printf(" %d -> %d\n", 200, response_class(200));
+    printf(" %d -> %d\n", 486, response_class(486));
+    printf(" %d -> %d\n", 699, response_class(699));
+    printf(" %d -> %d\n", 99, response_class(99));
+    printf(" %d -> %d\n", 700, response_class(700));
+    return 0;
+}
