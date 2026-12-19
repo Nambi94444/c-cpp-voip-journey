@@ -25,17 +25,17 @@
 
 ## Current position
 - Phase: F (Foundations)
-- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 if / else / switch — done (2026-12-18). F5 Loops in progress: Try 1 Timer E done (0b60ee4), Try 2 RTP wrap done (d0eff87), `for`/`break`/`continue` learned; next: Try 3
+- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 if / else / switch — done (2026-12-18). F5 Loops — done (2026-12-19). Next: F6 Functions
 - Git level: L1 in progress (.gitignore done; one-file commits with `git add <file>` practised; capital imperative verb now used; still to practise: git diff / git diff --staged, specific messages naming the file and purpose; line endings: `.gitattributes` (`* text=auto eol=lf`) created and all files normalized to LF in c325554 on 2026-12-16; 3de04bb mixed 19 files into one vague commit, a lesson in fixing forward instead of rewriting pushed history). Branch: main
 - Debugging level: D1 (errors & printf); first memory-corruption bug (stack smashing) diagnosed 2026-12-14
-- Next step: F5 Try 3 = timer_e_reply.c (read the send number after which a 200 OK arrives; `break` then; print `408 Request Timeout` only if Timer F ended the loop), then the F5 check → F5 done. Rule (b): commit → `git log --oneline -1` → `--amend` if needed → push.
+- Next step: F6 Functions: `response_class(code)`, `is_final_response(code)`, `bandwidth_kbps(bitrate, ptime)` called from main with several test values (reuse F3/F4 logic). Rule (b): commit → `git log --oneline -1` → `--amend` if needed → push.
 
 ## Foundations checklist
 - [x] F1 Hello, SIP          - [ ] F8 Strings
 - [x] F2 Variables & types   - [ ] F9 Pointers
 - [x] F3 Arithmetic & input  - [ ] F10 Structs
 - [x] F4 if / switch         - [ ] F11 Files
-- [ ] F5 Loops               - [ ] F12 Multiple files & Makefile
+- [x] F5 Loops               - [ ] F12 Multiple files & Makefile
 - [ ] F6 Functions           - [ ] F13 Dynamic memory
 - [ ] F7 Arrays              - [ ] F14 Debugger
 - [ ] Graduation check       - [ ] Bridge to C++ (B1–B7)
@@ -64,6 +64,7 @@
 | 2026-12-14 | F2 Variables & types | C | direct push (commits 1fe751e, f0b71a8) | battery.c (uint8_t 250+10 = 4), rtp_seq.c (uint16_t 65534 → 65535 → 0 → 1); predictions correct |
 | 2026-12-14 | F3 Arithmetic & input | C | direct push (commit 0b3684f) | bandwidth.c: ptime + bitrate → bandwidth incl. 40-byte headers; G.711 = 80000, G.729 = 24000 bit/s |
 | 2026-12-18 | F4 if / else / switch | C | direct push (d2c4a8f, 92c317c, 134ffc9, eaa5f6a) | bandwidth.c guards ptime/bitrate <= 0 (divide-by-zero crash); response_class.c (if/else-if ranges, edge tests 100/199/200/699); payload_type.c (switch, scanf check, range 0-127) |
+| 2026-12-19 | F5 Loops | C | direct push (0b60ee4, d0eff87, dec3295) | timer_e.c (Timer E schedule, cap, edge-tested T1=300); rtp_wrap.c (for + uint16_t wrap); timer_e_reply.c (break on 200 OK after N sends, flag, 408 on Timer F) |
 
 ## Concepts learned (confidence 1–5)
 | Concept | Language | Confidence | Last reviewed |
@@ -112,6 +113,7 @@
 | `break` (leave the loop) / `continue` (skip to the next pass; in `while` it can skip the change) | C | 3 | 2026-12-18 |
 | Infinite loop causes: no change, or a condition that can never be false (`uint16_t <= 65535`) | C | 3 | 2026-12-18 |
 | `git commit --amend`: only before push; gives a new commit ID (c480160 → d0eff87) | Git | 2 | 2026-12-18 |
+| Flag variable (0/1) to remember inside a loop what happened; check it after the loop | C | 3 | 2026-12-19 |
 | LF vs CRLF line endings; `.gitattributes` (only text files, applied on add/checkout) | Git | 3 | 2026-12-16 |
 | `git add --renormalize .`, `git restore --staged <file>`, `git diff --staged --ignore-cr-at-eol` to prove a diff is only line endings | Git | 2 | 2026-12-16 |
 
@@ -138,6 +140,10 @@
 - Always-true `uint16_t` condition (`seq <= 65535`): needed a step-by-step trace; first predicted it would stop at 65534/65535
 - Commit message without "what" (`Add rtp_wrap.c`), fixed with first `--amend`
 - A shell paste with an unbalanced quote left bash waiting (Ctrl+C was right); forgot `--amend` on the retry
+- `for` loop order: thought the change runs before the first pass (`for (i = 10; i > 0; i -= 3)` → said 7 4 1, correct 10 7 4 1) (2026-12-19)
+- Misread what an input means in timer_e_reply.c (used it as a response code instead of "reply after N sends"); the flag/break/408 structure was right. Mentor note: describe inputs with a concrete example first ("type 4 → 4 sends, then 200 OK")
+- Needed the exact variable named (`send`) before changing `replay == 200`
+- Commit messages: "Update" for a new file (should be "Add"); past tense after the colon ("stopped"); fixed with `--amend` before push (dec3295). 8ff49bf has a literal "..." from the mentor's template, so use `<describe here>` for blanks
 - Why `#include` on line 1 didn't break bash (bash comments)
 - File naming: lowercase, descriptive names (executable suffix `_sip` chosen; reason not yet given)
 - Commit size and messages: put 14 files in one commit "gitigonore fix"; wrote "added" instead of "Add"; vague "C file"
@@ -152,7 +158,8 @@
 - Done: ptime 0 crash understood; F4 homework: payload type upper limit 127 (2^7 - 1) added in eaa5f6a.
 - Optional: merge the two payload_type.c range checks into one `if` with `||`.
 - Done: infinite loop `while (i < 3)` with no change (correct: change of i is needed).
-- Next: F5 Try 3: one-line idea for how the program knows whether the loop ended by `break` (200 OK) or by Timer F (408).
+- Done: F5 Try 3 (timer_e_reply.c, flag + break + 408).
+- Optional challenge: what should timer_e_reply.c do for input 0 or -3 (reply before any send is impossible)? Add a check like payload_type.c?
 
 ## Session log
 - 2026-12-05: First session. Set profile and north star (call-quality analyzer first), chose C first. Learned F1 concepts on phone (predict question correct).
@@ -165,3 +172,4 @@
 - 2026-12-16 to 18: F4 complete. if/else-if (order matters), &&/||, 0 = false, switch/break/fall-through (-Wextra warning), `=` vs `==`. Guarded bandwidth.c, wrote response_class.c with edge tests and payload_type.c (scanf check, 0-127). Caught an unignored binary. Agreed to send commit messages for review first.
 - 2026-12-18 (later): F5 started: `while`, loop tracing. timer_e.c (Timer E schedule, 11 sends) built from own design, edge-tested with T1 = 300, fixed cap and `<` stop condition. Pushed 0b60ee4.
 - 2026-12-18 (later): `for` and wraparound (rtp_wrap.c, d0eff87), the always-true-condition trap, `break`/`continue` (predict correct), first `--amend`. Rule (b) for commits made official.
+- 2026-12-19: Warm-up (10/4*4 = 8 correct; for-loop order wrong, re-taught). timer_e_reply.c: flag variable, break on 200 OK after N sends, 408 on Timer F; all tests pass. F5 complete. Amended a commit message before push (dec3295).
