@@ -25,10 +25,10 @@
 
 ## Current position
 - Phase: F (Foundations)
-- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 if / else / switch — done (2026-12-18). F5 Loops — done (2026-12-19). Next: F6 Functions
+- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 if / else / switch — done (2026-12-18). F5 Loops — done (2026-12-19). F6 Functions in progress: Try 1 response_class() (2ab9008) and Try 2 is_final_response() (3c78958) done; next: Try 3
 - Git level: L1 in progress (.gitignore done; one-file commits with `git add <file>` practised; capital imperative verb now used; still to practise: git diff / git diff --staged, specific messages naming the file and purpose; line endings: `.gitattributes` (`* text=auto eol=lf`) created and all files normalized to LF in c325554 on 2026-12-16; 3de04bb mixed 19 files into one vague commit, a lesson in fixing forward instead of rewriting pushed history). Branch: main
 - Debugging level: D1 (errors & printf); first memory-corruption bug (stack smashing) diagnosed 2026-12-14
-- Next step: F6 Functions: `response_class(code)`, `is_final_response(code)`, `bandwidth_kbps(bitrate, ptime)` called from main with several test values (reuse F3/F4 logic). Rule (b): commit → `git log --oneline -1` → `--amend` if needed → push.
+- Next step: F6 Try 3 = `bandwidth_bps(int bitrate, int ptime)` in sip_funcs.c (bit/s incl. 40-byte headers, multiply before divide, return 0 if either <= 0); tests: 8000,20→24000; 64000,20→80000; 8000,30→18666; 8000,0→0; -5,20→0. Then teach function declarations (prototypes) → F6 done (~45 min). Rule (b): commit → `git log --oneline -1` → `--amend` if needed → push.
 
 ## Foundations checklist
 - [x] F1 Hello, SIP          - [ ] F8 Strings
@@ -114,6 +114,12 @@
 | Infinite loop causes: no change, or a condition that can never be false (`uint16_t <= 65535`) | C | 3 | 2026-12-18 |
 | `git commit --amend`: only before push; gives a new commit ID (c480160 → d0eff87) | Git | 2 | 2026-12-18 |
 | Flag variable (0/1) to remember inside a loop what happened; check it after the loop | C | 3 | 2026-12-19 |
+| Function: return type, name, parameters, `return`; define above main | C | 3 | 2026-12-19 |
+| Parameters receive values from the caller (not scanf); a call can sit inside printf | C | 3 | 2026-12-19 |
+| Function computes and returns; the caller prints/counts (building block for a library) | C | 3 | 2026-12-19 |
+| Pass by value: the parameter is a copy (reset(seq) leaves main's seq at 500); scope; change via return (or pointers, F9) | C | 3 | 2026-12-19 |
+| `void` = returns nothing | C | 4 | 2026-12-19 |
+| Push rejected (non-fast-forward) → `git pull --rebase`, never `--force` | Git | 2 | 2026-12-19 |
 | LF vs CRLF line endings; `.gitattributes` (only text files, applied on add/checkout) | Git | 3 | 2026-12-16 |
 | `git add --renormalize .`, `git restore --staged <file>`, `git diff --staged --ignore-cr-at-eol` to prove a diff is only line endings | Git | 2 | 2026-12-16 |
 
@@ -143,6 +149,10 @@
 - `for` loop order: thought the change runs before the first pass (`for (i = 10; i > 0; i -= 3)` → said 7 4 1, correct 10 7 4 1) (2026-12-19)
 - Misread what an input means in timer_e_reply.c (used it as a response code instead of "reply after N sends"); the flag/break/408 structure was right. Mentor note: describe inputs with a concrete example first ("type 4 → 4 sends, then 200 OK")
 - Needed the exact variable named (`send`) before changing `replay == 200`
+- Functions: first wrapped the whole old program (scanf + printf inside, returned 0/1); then moved scanf into the function and dropped the parameter; took ~5 rounds to reach parameter in → return out → caller prints. Re-check in F7
+- Pass by value: predicted reset(seq) would change main's seq (knew pointers/addresses would, from other languages)
+- Re-ran `git commit --amend` on an already-pushed commit (2ab9008, probably via shell history ↑) → push rejected; fixed with `git pull --rebase` (skipped duplicate 882d91b)
+- Committed a template placeholder literally (`<function name>`), fixed with amend before push
 - Commit messages: "Update" for a new file (should be "Add"); past tense after the colon ("stopped"); fixed with `--amend` before push (dec3295). 8ff49bf has a literal "..." from the mentor's template, so use `<describe here>` for blanks
 - Why `#include` on line 1 didn't break bash (bash comments)
 - File naming: lowercase, descriptive names (executable suffix `_sip` chosen; reason not yet given)
@@ -159,6 +169,7 @@
 - Optional: merge the two payload_type.c range checks into one `if` with `||`.
 - Done: infinite loop `while (i < 3)` with no change (correct: change of i is needed).
 - Done: F5 Try 3 (timer_e_reply.c, flag + break + 408).
+- Optional: shrink response_class() to 2 cases using `code / 100`; let is_final_response() call response_class().
 - Optional challenge: what should timer_e_reply.c do for input 0 or -3 (reply before any send is impossible)? Add a check like payload_type.c?
 
 ## Session log
@@ -173,3 +184,4 @@
 - 2026-12-18 (later): F5 started: `while`, loop tracing. timer_e.c (Timer E schedule, 11 sends) built from own design, edge-tested with T1 = 300, fixed cap and `<` stop condition. Pushed 0b60ee4.
 - 2026-12-18 (later): `for` and wraparound (rtp_wrap.c, d0eff87), the always-true-condition trap, `break`/`continue` (predict correct), first `--amend`. Rule (b) for commits made official.
 - 2026-12-19: Warm-up (10/4*4 = 8 correct; for-loop order wrong, re-taught). timer_e_reply.c: flag variable, break on 200 OK after N sends, 408 on Timer F; all tests pass. F5 complete. Amended a commit message before push (dec3295).
+- 2026-12-19 (later): F6 started: functions, parameters, return, pass by value (reset experiment). sip_funcs.c with response_class() and is_final_response(), tested from main. First non-fast-forward push rejection (amended a pushed commit), fixed with `git pull --rebase`.
