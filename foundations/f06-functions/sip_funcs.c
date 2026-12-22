@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdint.h>
 
 int response_class(int response){
     int result;
@@ -34,6 +35,18 @@ int is_final_response(int response){
     return result;
 }
 
+int bandwidth_bps(int bitrate, int ptime){
+
+    if(ptime <= 0 || bitrate <= 0){
+        return 0;
+    }
+    uint8_t ip = 20 * 8;
+    uint8_t udp = 8 * 8;
+    uint8_t rtp = 12 * 8;
+    uint16_t  totalheaderbyte = ip + udp + rtp;
+    return totalheaderbyte * 1000/ptime + bitrate;
+}
+
 int main(void){
     printf(" %d -> %d\n", 100, response_class(100));
     printf(" %d -> %d\n", 199, response_class(199));
@@ -50,5 +63,10 @@ int main(void){
     printf(" %d -> final? %d\n", 699, is_final_response(699));
     printf(" %d -> final? %d\n", 99, is_final_response(99));
     printf(" %d -> final? %d\n", 700, is_final_response(700));
+    printf("bandwidth_bps %d\n", bandwidth_bps(8000, 20));
+    printf("bandwidth_bps %d\n", bandwidth_bps(64000, 20));
+    printf("bandwidth_bps %d\n", bandwidth_bps(8000, 30));
+    printf("bandwidth_bps %d\n", bandwidth_bps(8000, 0));
+    printf("bandwidth_bps %d\n", bandwidth_bps(-5, 20));
     return 0;
 }
