@@ -25,10 +25,10 @@
 
 ## Current position
 - Phase: F (Foundations)
-- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 if / else / switch — done (2026-12-18). F5 Loops — done (2026-12-19). F6 Functions in progress: Try 1 response_class() (2ab9008) and Try 2 is_final_response() (3c78958) done; next: Try 3
+- Lesson or milestone: F3 Arithmetic & input — done (2026-12-14); F3 homework done; bandwidth.c ptime-30 bug fixed (2026-12-15, committed in 3de04bb). F4 if / else / switch — done (2026-12-18). F5 Loops — done (2026-12-19). F6 Functions — done (2026-12-22). Next: F7 Arrays
 - Git level: L1 in progress (.gitignore done; one-file commits with `git add <file>` practised; capital imperative verb now used; still to practise: git diff / git diff --staged, specific messages naming the file and purpose; line endings: `.gitattributes` (`* text=auto eol=lf`) created and all files normalized to LF in c325554 on 2026-12-16; 3de04bb mixed 19 files into one vague commit, a lesson in fixing forward instead of rewriting pushed history). Branch: main
 - Debugging level: D1 (errors & printf); first memory-corruption bug (stack smashing) diagnosed 2026-12-14
-- Next step: F6 Try 3 = `bandwidth_bps(int bitrate, int ptime)` in sip_funcs.c (bit/s incl. 40-byte headers, multiply before divide, return 0 if either <= 0); tests: 8000,20→24000; 64000,20→80000; 8000,30→18666; 8000,0→0; -5,20→0. Then teach function declarations (prototypes) → F6 done (~45 min). Rule (b): commit → `git log --oneline -1` → `--amend` if needed → push.
+- Next step: F7 Arrays. Try: offered codecs {0, 8, 18, 101}, local codecs {8, 0, 9}; print the codecs both support, in the offerer's order (small SDP offer/answer). Rule (b): commit → `git log --oneline -1` → `--amend` if needed → push.
 
 ## Foundations checklist
 - [x] F1 Hello, SIP          - [ ] F8 Strings
@@ -36,7 +36,7 @@
 - [x] F3 Arithmetic & input  - [ ] F10 Structs
 - [x] F4 if / switch         - [ ] F11 Files
 - [x] F5 Loops               - [ ] F12 Multiple files & Makefile
-- [ ] F6 Functions           - [ ] F13 Dynamic memory
+- [x] F6 Functions           - [ ] F13 Dynamic memory
 - [ ] F7 Arrays              - [ ] F14 Debugger
 - [ ] Graduation check       - [ ] Bridge to C++ (B1–B7)
 
@@ -65,6 +65,7 @@
 | 2026-12-14 | F3 Arithmetic & input | C | direct push (commit 0b3684f) | bandwidth.c: ptime + bitrate → bandwidth incl. 40-byte headers; G.711 = 80000, G.729 = 24000 bit/s |
 | 2026-12-18 | F4 if / else / switch | C | direct push (d2c4a8f, 92c317c, 134ffc9, eaa5f6a) | bandwidth.c guards ptime/bitrate <= 0 (divide-by-zero crash); response_class.c (if/else-if ranges, edge tests 100/199/200/699); payload_type.c (switch, scanf check, range 0-127) |
 | 2026-12-19 | F5 Loops | C | direct push (0b60ee4, d0eff87, dec3295) | timer_e.c (Timer E schedule, cap, edge-tested T1=300); rtp_wrap.c (for + uint16_t wrap); timer_e_reply.c (break on 200 OK after N sends, flag, 408 on Timer F) |
+| 2026-12-22 | F6 Functions | C | direct push (2ab9008, 3c78958, 2b20fd6, 99f65ec, 41cc117) | sip_funcs.c: response_class(), is_final_response(), bandwidth_bps() (5 tests pass); declaration above main, definition below |
 
 ## Concepts learned (confidence 1–5)
 | Concept | Language | Confidence | Last reviewed |
@@ -119,6 +120,12 @@
 | Function computes and returns; the caller prints/counts (building block for a library) | C | 3 | 2026-12-19 |
 | Pass by value: the parameter is a copy (reset(seq) leaves main's seq at 500); scope; change via return (or pointers, F9) | C | 3 | 2026-12-19 |
 | `void` = returns nothing | C | 4 | 2026-12-19 |
+| A returned value must be stored or used immediately, otherwise it is lost | C | 3 | 2026-12-22 |
+| Early return: check bad input first and leave the function | C | 3 | 2026-12-22 |
+| Declaration (prototype) vs definition; declare before the call | C | 3 | 2026-12-22 |
+| Compiler error (`implicit declaration`) vs linker error (`undefined reference`) | C | 2 | 2026-12-22 |
+| Refactoring: change names, not behaviour; tests prove nothing broke | C | 3 | 2026-12-22 |
+| `git restore <file>` permanently drops uncommitted changes (run `git diff` first) | Git | 2 | 2026-12-22 |
 | Push rejected (non-fast-forward) → `git pull --rebase`, never `--force` | Git | 2 | 2026-12-19 |
 | LF vs CRLF line endings; `.gitattributes` (only text files, applied on add/checkout) | Git | 3 | 2026-12-16 |
 | `git add --renormalize .`, `git restore --staged <file>`, `git diff --staged --ignore-cr-at-eol` to prove a diff is only line endings | Git | 2 | 2026-12-16 |
@@ -154,6 +161,10 @@
 - Re-ran `git commit --amend` on an already-pushed commit (2ab9008, probably via shell history ↑) → push rejected; fixed with `git pull --rebase` (skipped duplicate 882d91b)
 - Committed a template placeholder literally (`<function name>`), fixed with amend before push
 - Commit messages: "Update" for a new file (should be "Add"); past tense after the colon ("stopped"); fixed with `--amend` before push (dec3295). 8ff49bf has a literal "..." from the mentor's template, so use `<describe here>` for blanks
+- Missing `#include <stdio.h>`: first said `undefined reference`; got `implicit declaration` after hints. Re-check compiler vs linker (2026-12-22)
+- Pushes before the message is reviewed (2b20fd6, 99f65ec, 41cc117), so typos in 41cc117 ("Fucnction declaraton") stayed
+- Says "done" when one requested step is still missing (the rename); check the file
+- `for` loop order and pass by value: both correct in the 2026-12-22 warm-up (improved)
 - Why `#include` on line 1 didn't break bash (bash comments)
 - File naming: lowercase, descriptive names (executable suffix `_sip` chosen; reason not yet given)
 - Commit size and messages: put 14 files in one commit "gitigonore fix"; wrote "added" instead of "Add"; vague "C file"
@@ -171,6 +182,7 @@
 - Done: F5 Try 3 (timer_e_reply.c, flag + break + 408).
 - Optional: shrink response_class() to 2 cases using `code / 100`; let is_final_response() call response_class().
 - Optional challenge: what should timer_e_reply.c do for input 0 or -3 (reply before any send is impossible)? Add a check like payload_type.c?
+- To do (given 2026-12-22): what is the index of the last element in a 4-element array, and why?
 
 ## Session log
 - 2026-12-05: First session. Set profile and north star (call-quality analyzer first), chose C first. Learned F1 concepts on phone (predict question correct).
@@ -185,3 +197,4 @@
 - 2026-12-18 (later): `for` and wraparound (rtp_wrap.c, d0eff87), the always-true-condition trap, `break`/`continue` (predict correct), first `--amend`. Rule (b) for commits made official.
 - 2026-12-19: Warm-up (10/4*4 = 8 correct; for-loop order wrong, re-taught). timer_e_reply.c: flag variable, break on 200 OK after N sends, 408 on Timer F; all tests pass. F5 complete. Amended a commit message before push (dec3295).
 - 2026-12-19 (later): F6 started: functions, parameters, return, pass by value (reset experiment). sip_funcs.c with response_class() and is_final_response(), tested from main. First non-fast-forward push rejection (amended a pushed commit), fixed with `git pull --rebase`.
+- 2026-12-22: Warm-up correct (for order, pass by value). F6 complete: bandwidth_bps() with early return, bits/bytes rename as a refactor, declaration vs definition, and the compiler and linker errors seen on purpose. Used `git restore`.
