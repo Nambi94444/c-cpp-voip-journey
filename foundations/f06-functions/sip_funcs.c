@@ -43,8 +43,8 @@ int bandwidth_bps(int bitrate, int ptime){
     uint8_t ip = 20 * 8;
     uint8_t udp = 8 * 8;
     uint8_t rtp = 12 * 8;
-    uint16_t  totalheaderbyte = ip + udp + rtp;
-    return totalheaderbyte * 1000/ptime + bitrate;
+    uint16_t  bits = ip + udp + rtp;
+    return bits * 1000/ptime + bitrate;
 }
 
 int main(void){
