@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdint.h>
 
+int bandwidth_bps(int bitrate, int ptime);
+
 int response_class(int response){
     int result;
 
@@ -35,17 +37,7 @@ int is_final_response(int response){
     return result;
 }
 
-int bandwidth_bps(int bitrate, int ptime){
 
-    if(ptime <= 0 || bitrate <= 0){
-        return 0;
-    }
-    uint8_t ip = 20 * 8;
-    uint8_t udp = 8 * 8;
-    uint8_t rtp = 12 * 8;
-    uint16_t  bits = ip + udp + rtp;
-    return bits * 1000/ptime + bitrate;
-}
 
 int main(void){
     printf(" %d -> %d\n", 100, response_class(100));
@@ -69,4 +61,15 @@ int main(void){
     printf("bandwidth_bps %d\n", bandwidth_bps(8000, 0));
     printf("bandwidth_bps %d\n", bandwidth_bps(-5, 20));
     return 0;
+}
+int bandwidth_bps(int bitrate, int ptime){
+
+    if(ptime <= 0 || bitrate <= 0){
+        return 0;
+    }
+    uint8_t ip = 20 * 8;
+    uint8_t udp = 8 * 8;
+    uint8_t rtp = 12 * 8;
+    uint16_t  bits = ip + udp + rtp;
+    return bits * 1000/ptime + bitrate;
 }
